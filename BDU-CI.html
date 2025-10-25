@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Jeu Cadeaux BDU-CI</title>
+<style>
+body {
+  font-family: 'Times New Roman', Times, serif;
+  background: <img src="" alt="Description de l'image" width="300" height="200">;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 20px;
+  color: #000;
+}
+.container {
+  background: #fff;
+  padding: 30px 40px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  text-align: center;
+  width: 500px;
+  max-width: 90%;
+  border: 1px solid #ddd;
+}
+h1 { 
+  color: #000; 
+  margin-bottom: 20px; 
+  font-size: 24px;
+  font-weight: bold;
+}
+label { 
+  font-weight: bold; 
+  display: block;
+  margin-bottom: 10px;
+  color: #000;
+}
+input[type="number"] {
+  width: 120px;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 5px;
+  border: 1px solid #666;
+  text-align: center;
+  font-size: 16px;
+  font-family: 'Times New Roman', Times, serif;
+  color: #000;
+  background-color: #fff;
+}
+button {
+  padding: 10px 20px;
+  border: none;
+  background: #333;
+  color: #fff;
+  font-size: 16px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: 0.3s;
+  margin-top: 10px;
+  font-family: 'Times New Roman', Times, serif;
+}
+button:hover { 
+  background: #555; 
+}
+button:disabled {
+  background: #999;
+  cursor: not-allowed;
+}
+#message {
+  margin-top: 20px;
+  font-weight: bold;
+  font-size: 18px;
+  color: #000;
+  min-height: 40px;
+  white-space: pre-line;
+  padding: 15px;
+  border-radius: 5px;
+  background-color: #f9f9f9;
+  border: 1px solid #ddd;
+}
+#stats {
+  margin-top: 20px;
+  font-size: 14px;
+  color: #000;
+}
+#numerosUtilises {
+  margin-top: 20px;
+  max-height: 150px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 10px;
+  background-color: #f5f5f5;
+}
+#numerosUtilises h3 {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+  color: #000;
+  font-weight: bold;
+}
+#numerosListe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.numero-tire {
+  background-color: #e0e0e0;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-size: 12px;
+  color: #000;
+  border: 1px solid #ccc;
+}
+.numero-gagnant {
+  background-color: #d4edda;
+  color: #000;
+  border: 1px solid #c3e6cb;
+}
+.numero-perdant {
+  background-color: #f8d7da;
+  color: #000;
+  border: 1px solid #f5c6cb;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>CADEAUX BDU-CI</h1>
+<label for="numero">Entrez votre numéro tiré :</label>
+<input type="number" id="numero" min="1" max="750" placeholder="1-750">
+<button id="btnTirer">Tirer</button>
+<div id="message"></div>
+<div id="stats"></div>
+<div id="numerosUtilises">
+  <h3>Numéros déjà tirés :</h3>
+  <div id="numerosListe"></div>
+</div>
+</div>
+
+<script>
+const maxNum = 750;
+let dejaTire = Array(maxNum+1).fill(false);
+let numerosTires = [];
+
+// RÉPARTITION FIXE POUR TOUTES LES AGENCES
+const tiragesFixes = {
+  // SAN PEDRO (1-70) - 10 perdants, 60 gagnants
+  1: 'perdant', 2: 'teeshirt', 3: 'ventilo', 4: 'portcle', 5: 'supports',
+  6: 'bracelet', 7: 'perdant', 8: 'teeshirt', 9: 'ventilo', 10: 'portcle',
+  11: 'supports', 12: 'stylo', 13: 'perdant', 14: 'teeshirt', 15: 'ventilo',
+  16: 'portcle', 17: 'supports', 18: 'bracelet', 19: 'perdant', 20: 'teeshirt',
+  21: 'ventilo', 22: 'portcle', 23: 'supports', 24: 'stylo', 25: 'perdant',
+  26: 'teeshirt', 27: 'ventilo', 28: 'portcle', 29: 'supports', 30: 'bracelet',
+  31: 'perdant', 32: 'teeshirt', 33: 'ventilo', 34: 'portcle', 35: 'supports',
+  36: 'stylo', 37: 'perdant', 38: 'teeshirt', 39: 'ventilo', 40: 'portcle',
+  41: 'supports', 42: 'bracelet', 43: 'perdant', 44: 'teeshirt', 45: 'ventilo',
+  46: 'portcle', 47: 'supports', 48: 'stylo', 49: 'perdant', 50: 'teeshirt',
+  51: 'ventilo', 52: 'portcle', 53: 'supports', 54: 'bracelet', 55: 'perdant',
+  56: 'teeshirt', 57: 'ventilo', 58: 'portcle', 59: 'supports', 60: 'stylo',
+  61: 'teeshirt', 62: 'ventilo', 63: 'portcle', 64: 'supports', 65: 'bracelet',
+  66: 'teeshirt', 67: 'ventilo', 68: 'portcle', 69: 'supports', 70: 'stylo',
+
+  // PLATEAU (71-145) - 10 perdants, 65 gagnants
+  71: 'casquette', 72: 'perdant', 73: 'teeshirt', 74: 'ventilo', 75: 'portcle',
+  76: 'supports', 77: 'bracelet', 78: 'stylo', 79: 'perdant', 80: 'teeshirt',
+  81: 'ventilo', 82: 'portcle', 83: 'supports', 84: 'bracelet', 85: 'perdant',
+  86: 'teeshirt', 87: 'ventilo', 88: 'portcle', 89: 'supports', 90: 'stylo',
+  91: 'perdant', 92: 'teeshirt', 93: 'ventilo', 94: 'portcle', 95: 'supports',
+  96: 'bracelet', 97: 'perdant', 98: 'teeshirt', 99: 'ventilo', 100: 'portcle',
+  101: 'supports', 102: 'stylo', 103: 'perdant', 104: 'teeshirt', 105: 'ventilo',
+  106: 'portcle', 107: 'supports', 108: 'bracelet', 109: 'perdant', 110: 'teeshirt',
+  111: 'ventilo', 112: 'portcle', 113: 'supports', 114: 'stylo', 115: 'perdant',
+  116: 'teeshirt', 117: 'ventilo', 118: 'portcle', 119: 'supports', 120: 'bracelet',
+  121: 'teeshirt', 122: 'ventilo', 123: 'portcle', 124: 'supports', 125: 'stylo',
+  126: 'teeshirt', 127: 'ventilo', 128: 'portcle', 129: 'supports', 130: 'bracelet',
+  131: 'teeshirt', 132: 'ventilo', 133: 'portcle', 134: 'supports', 135: 'stylo',
+  136: 'teeshirt', 137: 'ventilo', 138: 'portcle', 139: 'supports', 140: 'bracelet',
+  141: 'teeshirt', 142: 'ventilo', 143: 'portcle', 144: 'supports', 145: 'stylo',
+
+  // RIVIERA 3 (146-215) - 10 perdants, 60 gagnants
+  146: 'perdant', 147: 'teeshirt', 148: 'ventilo', 149: 'portcle', 150: 'supports',
+  151: 'bracelet', 152: 'perdant', 153: 'teeshirt', 154: 'ventilo', 155: 'portcle',
+  156: 'supports', 157: 'stylo', 158: 'perdant', 159: 'teeshirt', 160: 'ventilo',
+  161: 'portcle', 162: 'supports', 163: 'bracelet', 164: 'perdant', 165: 'teeshirt',
+  166: 'ventilo', 167: 'portcle', 168: 'supports', 169: 'stylo', 170: 'perdant',
+  171: 'teeshirt', 172: 'ventilo', 173: 'portcle', 174: 'supports', 175: 'bracelet',
+  176: 'perdant', 177: 'teeshirt', 178: 'ventilo', 179: 'portcle', 180: 'supports',
+  181: 'stylo', 182: 'perdant', 183: 'teeshirt', 184: 'ventilo', 185: 'portcle',
+  186: 'supports', 187: 'bracelet', 188: 'perdant', 189: 'teeshirt', 190: 'ventilo',
+  191: 'portcle', 192: 'supports', 193: 'stylo', 194: 'perdant', 195: 'teeshirt',
+  196: 'ventilo', 197: 'portcle', 198: 'supports', 199: 'bracelet', 200: 'teeshirt',
+  201: 'ventilo', 202: 'portcle', 203: 'supports', 204: 'stylo', 205: 'teeshirt',
+  206: 'ventilo', 207: 'portcle', 208: 'supports', 209: 'bracelet', 210: 'teeshirt',
+  211: 'ventilo', 212: 'portcle', 213: 'supports', 214: 'stylo', 215: 'teeshirt',
+
+  // 2 PLATEAUX (216-290) - 10 perdants, 65 gagnants
+  216: 'casquette', 217: 'perdant', 218: 'teeshirt', 219: 'ventilo', 220: 'portcle',
+  221: 'supports', 222: 'bracelet', 223: 'stylo', 224: 'perdant', 225: 'teeshirt',
+  226: 'ventilo', 227: 'portcle', 228: 'supports', 229: 'bracelet', 230: 'perdant',
+  231: 'teeshirt', 232: 'ventilo', 233: 'portcle', 234: 'supports', 235: 'stylo',
+  236: 'perdant', 237: 'teeshirt', 238: 'ventilo', 239: 'portcle', 240: 'supports',
+  241: 'bracelet', 242: 'perdant', 243: 'teeshirt', 244: 'ventilo', 245: 'portcle',
+  246: 'supports', 247: 'stylo', 248: 'perdant', 249: 'teeshirt', 250: 'ventilo',
+  251: 'portcle', 252: 'supports', 253: 'bracelet', 254: 'perdant', 255: 'teeshirt',
+  256: 'ventilo', 257: 'portcle', 258: 'supports', 259: 'stylo', 260: 'perdant',
+  261: 'teeshirt', 262: 'ventilo', 263: 'portcle', 264: 'supports', 265: 'bracelet',
+  266: 'teeshirt', 267: 'ventilo', 268: 'portcle', 269: 'supports', 270: 'stylo',
+  271: 'teeshirt', 272: 'ventilo', 273: 'portcle', 274: 'supports', 275: 'bracelet',
+  276: 'teeshirt', 277: 'ventilo', 278: 'portcle', 279: 'supports', 280: 'stylo',
+  281: 'teeshirt', 282: 'ventilo', 283: 'portcle', 284: 'supports', 285: 'bracelet',
+  286: 'teeshirt', 287: 'ventilo', 288: 'portcle', 289: 'supports', 290: 'stylo',
+
+  // TREICHVILLE (291-335) - 7 perdants, 38 gagnants
+  291: 'perdant', 292: 'teeshirt', 293: 'ventilo', 294: 'portcle', 295: 'supports',
+  296: 'bracelet', 297: 'stylo', 298: 'perdant', 299: 'teeshirt', 300: 'ventilo',
+  301: 'portcle', 302: 'supports', 303: 'bracelet', 304: 'perdant', 305: 'teeshirt',
+  306: 'ventilo', 307: 'portcle', 308: 'supports', 309: 'stylo', 310: 'perdant',
+  311: 'teeshirt', 312: 'ventilo', 313: 'portcle', 314: 'supports', 315: 'bracelet',
+  316: 'perdant', 317: 'teeshirt', 318: 'ventilo', 319: 'portcle', 320: 'supports',
+  321: 'stylo', 322: 'perdant', 323: 'teeshirt', 324: 'ventilo', 325: 'portcle',
+  326: 'supports', 327: 'bracelet', 328: 'teeshirt', 329: 'ventilo', 330: 'portcle',
+  331: 'supports', 332: 'stylo', 333: 'teeshirt', 334: 'ventilo', 335: 'portcle',
+
+  // ANGRE (336-395) - 9 perdants, 51 gagnants
+  336: 'perdant', 337: 'teeshirt', 338: 'ventilo', 339: 'portcle', 340: 'supports',
+  341: 'bracelet', 342: 'stylo', 343: 'perdant', 344: 'teeshirt', 345: 'ventilo',
+  346: 'portcle', 347: 'supports', 348: 'bracelet', 349: 'perdant', 350: 'teeshirt',
+  351: 'ventilo', 352: 'portcle', 353: 'supports', 354: 'bracelet', 355: 'perdant',
+  356: 'teeshirt', 357: 'ventilo', 358: 'portcle', 359: 'supports', 360: 'stylo',
+  361: 'perdant', 362: 'teeshirt', 363: 'ventilo', 364: 'portcle', 365: 'supports',
+  366: 'bracelet', 367: 'perdant', 368: 'teeshirt', 369: 'ventilo', 370: 'portcle',
+  371: 'supports', 372: 'bracelet', 373: 'perdant', 374: 'teeshirt', 375: 'ventilo',
+  376: 'portcle', 377: 'supports', 378: 'stylo', 379: 'teeshirt', 380: 'ventilo',
+  381: 'portcle', 382: 'supports', 383: 'bracelet', 384: 'teeshirt', 385: 'ventilo',
+  386: 'portcle', 387: 'supports', 388: 'bracelet', 389: 'teeshirt', 390: 'ventilo',
+  391: 'portcle', 392: 'supports', 393: 'stylo', 394: 'teeshirt', 395: 'ventilo',
+
+  // ABATTA (396-475) - 11 perdants, 69 gagnants
+  396: 'casquette', 397: 'perdant', 398: 'teeshirt', 399: 'ventilo', 400: 'portcle',
+  401: 'supports', 402: 'bracelet', 403: 'stylo', 404: 'perdant', 405: 'teeshirt',
+  406: 'ventilo', 407: 'portcle', 408: 'supports', 409: 'bracelet', 410: 'perdant',
+  411: 'teeshirt', 412: 'ventilo', 413: 'portcle', 414: 'supports', 415: 'bracelet',
+  416: 'perdant', 417: 'teeshirt', 418: 'ventilo', 419: 'portcle', 420: 'supports',
+  421: 'stylo', 422: 'perdant', 423: 'teeshirt', 424: 'ventilo', 425: 'portcle',
+  426: 'supports', 427: 'bracelet', 428: 'perdant', 429: 'teeshirt', 430: 'ventilo',
+  431: 'portcle', 432: 'supports', 433: 'bracelet', 434: 'perdant', 435: 'teeshirt',
+  436: 'ventilo', 437: 'portcle', 438: 'supports', 439: 'stylo', 440: 'perdant',
+  441: 'teeshirt', 442: 'ventilo', 443: 'portcle', 444: 'supports', 445: 'bracelet',
+  446: 'teeshirt', 447: 'ventilo', 448: 'portcle', 449: 'supports', 450: 'bracelet',
+  451: 'teeshirt', 452: 'ventilo', 453: 'portcle', 454: 'supports', 455: 'stylo',
+  456: 'teeshirt', 457: 'ventilo', 458: 'portcle', 459: 'supports', 460: 'bracelet',
+  461: 'teeshirt', 462: 'ventilo', 463: 'portcle', 464: 'supports', 465: 'bracelet',
+  466: 'teeshirt', 467: 'ventilo', 468: 'portcle', 469: 'supports', 470: 'stylo',
+  471: 'teeshirt', 472: 'ventilo', 473: 'portcle', 474: 'supports', 475: 'bracelet',
+
+  // MARCORY (476-500) - 4 perdants, 21 gagnants
+  476: 'perdant', 477: 'teeshirt', 478: 'ventilo', 479: 'portcle', 480: 'supports',
+  481: 'bracelet', 482: 'stylo', 483: 'perdant', 484: 'teeshirt', 485: 'ventilo',
+  486: 'portcle', 487: 'supports', 488: 'bracelet', 489: 'perdant', 490: 'teeshirt',
+  491: 'ventilo', 492: 'portcle', 493: 'supports', 494: 'bracelet', 495: 'perdant',
+  496: 'teeshirt', 497: 'ventilo', 498: 'portcle', 499: 'supports', 500: 'stylo',
+
+  // PORT BOUET (501-530) - 5 perdants, 25 gagnants
+  501: 'perdant', 502: 'teeshirt', 503: 'ventilo', 504: 'portcle', 505: 'supports',
+  506: 'bracelet', 507: 'stylo', 508: 'perdant', 509: 'teeshirt', 510: 'ventilo',
+  511: 'portcle', 512: 'supports', 513: 'bracelet', 514: 'perdant', 515: 'teeshirt',
+  516: 'ventilo', 517: 'portcle', 518: 'supports', 519: 'bracelet', 520: 'perdant',
+  521: 'teeshirt', 522: 'ventilo', 523: 'portcle', 524: 'supports', 525: 'stylo',
+  526: 'perdant', 527: 'teeshirt', 528: 'ventilo', 529: 'portcle', 530: 'supports',
+
+  // DALOA (531-605) - 10 perdants, 65 gagnants
+  531: 'casquette', 532: 'perdant', 533: 'teeshirt', 534: 'ventilo', 535: 'portcle',
+  536: 'supports', 537: 'bracelet', 538: 'stylo', 539: 'perdant', 540: 'teeshirt',
+  541: 'ventilo', 542: 'portcle', 543: 'supports', 544: 'bracelet', 545: 'perdant',
+  546: 'teeshirt', 547: 'ventilo', 548: 'portcle', 549: 'supports', 550: 'stylo',
+  551: 'perdant', 552: 'teeshirt', 553: 'ventilo', 554: 'portcle', 555: 'supports',
+  556: 'bracelet', 557: 'perdant', 558: 'teeshirt', 559: 'ventilo', 560: 'portcle',
+  561: 'supports', 562: 'stylo', 563: 'perdant', 564: 'teeshirt', 565: 'ventilo',
+  566: 'portcle', 567: 'supports', 568: 'bracelet', 569: 'perdant', 570: 'teeshirt',
+  571: 'ventilo', 572: 'portcle', 573: 'supports', 574: 'stylo', 575: 'perdant',
+  576: 'teeshirt', 577: 'ventilo', 578: 'portcle', 579: 'supports', 580: 'bracelet',
+  581: 'teeshirt', 582: 'ventilo', 583: 'portcle', 584: 'supports', 585: 'stylo',
+  586: 'teeshirt', 587: 'ventilo', 588: 'portcle', 589: 'supports', 590: 'bracelet',
+  591: 'teeshirt', 592: 'ventilo', 593: 'portcle', 594: 'supports', 595: 'stylo',
+  596: 'teeshirt', 597: 'ventilo', 598: 'portcle', 599: 'supports', 600: 'bracelet',
+  601: 'teeshirt', 602: 'ventilo', 603: 'portcle', 604: 'supports', 605: 'stylo',
+
+  // KOUMASSI (606-655) - 8 perdants, 42 gagnants
+  606: 'perdant', 607: 'teeshirt', 608: 'ventilo', 609: 'portcle', 610: 'supports',
+  611: 'bracelet', 612: 'stylo', 613: 'perdant', 614: 'teeshirt', 615: 'ventilo',
+  616: 'portcle', 617: 'supports', 618: 'bracelet', 619: 'perdant', 620: 'teeshirt',
+  621: 'ventilo', 622: 'portcle', 623: 'supports', 624: 'bracelet', 625: 'perdant',
+  626: 'teeshirt', 627: 'ventilo', 628: 'portcle', 629: 'supports', 630: 'stylo',
+  631: 'perdant', 632: 'teeshirt', 633: 'ventilo', 634: 'portcle', 635: 'supports',
+  636: 'bracelet', 637: 'perdant', 638: 'teeshirt', 639: 'ventilo', 640: 'portcle',
+  641: 'supports', 642: 'bracelet', 643: 'teeshirt', 644: 'ventilo', 645: 'portcle',
+  646: 'supports', 647: 'stylo', 648: 'teeshirt', 649: 'ventilo', 650: 'portcle',
+  651: 'supports', 652: 'bracelet', 653: 'teeshirt', 654: 'ventilo', 655: 'portcle',
+
+  // KORHOGO (656-695) - 6 perdants, 34 gagnants
+  656: 'perdant', 657: 'teeshirt', 658: 'ventilo', 659: 'portcle', 660: 'supports',
+  661: 'bracelet', 662: 'stylo', 663: 'perdant', 664: 'teeshirt', 665: 'ventilo',
+  666: 'portcle', 667: 'supports', 668: 'bracelet', 669: 'perdant', 670: 'teeshirt',
+  671: 'ventilo', 672: 'portcle', 673: 'supports', 674: 'stylo', 675: 'perdant',
+  676: 'teeshirt', 677: 'ventilo', 678: 'portcle', 679: 'supports', 680: 'bracelet',
+  681: 'perdant', 682: 'teeshirt', 683: 'ventilo', 684: 'portcle', 685: 'supports',
+  686: 'bracelet', 687: 'teeshirt', 688: 'ventilo', 689: 'portcle', 690: 'supports',
+  691: 'stylo', 692: 'teeshirt', 693: 'ventilo', 694: 'portcle', 695: 'supports',
+
+  // ABOBO (696-710) - 3 perdants, 12 gagnants
+  696: 'perdant', 697: 'teeshirt', 698: 'ventilo', 699: 'portcle', 700: 'supports',
+  701: 'bracelet', 702: 'stylo', 703: 'perdant', 704: 'teeshirt', 705: 'ventilo',
+  706: 'portcle', 707: 'supports', 708: 'bracelet', 709: 'perdant', 710: 'teeshirt',
+
+  // BOUAKE (711-730) - 4 perdants, 17 gagnants
+  711: 'perdant', 712: 'teeshirt', 713: 'ventilo', 714: 'portcle', 715: 'supports',
+  716: 'bracelet', 717: 'stylo', 718: 'perdant', 719: 'teeshirt', 720: 'ventilo',
+  721: 'portcle', 722: 'supports', 723: 'bracelet', 724: 'perdant', 725: 'teeshirt',
+  726: 'ventilo', 727: 'portcle', 728: 'supports', 729: 'bracelet', 730: 'perdant',
+
+  // YOPOUGON (731-740) - 1 perdant, 9 gagnants
+  731: 'casquette', 732: 'teeshirt', 733: 'ventilo', 734: 'portcle', 735: 'supports',
+  736: 'bracelet', 737: 'stylo', 738: 'portcle', 739: 'supports', 740: 'perdant',
+
+  // ADJAME (741-750) - 2 perdants, 8 gagnants
+  741: 'teeshirt', 742: 'perdant', 743: 'ventilo', 744: 'portcle', 745: 'supports',
+  746: 'perdant', 747: 'bracelet', 748: 'portcle', 749: 'supports', 750: 'stylo'
+};
+
+// Trouver l'agence d'un numéro
+function getAgence(numero) {
+  if (numero >= 1 && numero <= 70) return 'SAN PEDRO';
+  if (numero >= 71 && numero <= 145) return 'PLATEAU';
+  if (numero >= 146 && numero <= 215) return 'RIVIERA 3';
+  if (numero >= 216 && numero <= 290) return '2 PLATEAUX';
+  if (numero >= 291 && numero <= 335) return 'TREICHVILLE';
+  if (numero >= 336 && numero <= 395) return 'ANGRE';
+  if (numero >= 396 && numero <= 475) return 'ABATTA';
+  if (numero >= 476 && numero <= 500) return 'MARCORY';
+  if (numero >= 501 && numero <= 530) return 'PORT BOUET';
+  if (numero >= 531 && numero <= 605) return 'DALOA';
+  if (numero >= 606 && numero <= 655) return 'KOUMASSI';
+  if (numero >= 656 && numero <= 695) return 'KORHOGO';
+  if (numero >= 696 && numero <= 710) return 'ABOBO';
+  if (numero >= 711 && numero <= 730) return 'BOUAKE';
+  if (numero >= 731 && numero <= 740) return 'YOPOUGON';
+  if (numero >= 741 && numero <= 750) return 'ADJAME';
+  return 'Inconnue';
+}
+
+// Mettre à jour l'affichage des numéros déjà tirés
+function mettreAJourNumerosTires() {
+  const numerosListe = document.getElementById('numerosListe');
+  numerosListe.innerHTML = '';
+  
+  numerosTires.forEach(numero => {
+    const span = document.createElement('span');
+    span.className = `numero-tire ${tiragesFixes[numero] === 'perdant' ? 'numero-perdant' : 'numero-gagnant'}`;
+    span.textContent = numero;
+    span.title = `Numéro ${numero} - ${tiragesFixes[numero] === 'perdant' ? 'Perdant' : 'Gagnant: ' + tiragesFixes[numero]}`;
+    numerosListe.appendChild(span);
+  });
+}
+
+// Tirage
+function tirerNumero() {
+  const input = document.getElementById('numero');
+  const message = document.getElementById('message');
+  const stats = document.getElementById('stats');
+  const nbr = parseInt(input.value);
+
+  if (isNaN(nbr) || nbr < 1 || nbr > maxNum) {
+    message.textContent = `Numéro incorrect. Entrez un nombre entre 1 et ${maxNum}.`;
+    message.style.color = '#000';
+    stats.textContent = '';
+    return;
+  }
+
+  const agence = getAgence(nbr);
+  const lot = tiragesFixes[nbr];
+
+  // Vérifier si le numéro a déjà été tiré
+  if (dejaTire[nbr]) {
+    if (lot && lot !== 'perdant') {
+      message.textContent = `Numéro ${nbr} déjà utilisé !\nCe numéro était GAGNANT et donnait droit à un ${lot.toUpperCase()}.\nVeuillez choisir un autre numéro.`;
+      message.style.color = '#000';
+    } else {
+      message.textContent = `Numéro ${nbr} déjà utilisé !\nCe numéro était PERDANT.\nVeuillez choisir un autre numéro.`;
+      message.style.color = '#000';
+    }
+    stats.textContent = `Agence: ${agence} - DÉJÀ UTILISÉ`;
+    return;
+  }
+
+  // Numéro pas encore tiré - procéder au tirage
+  dejaTire[nbr] = true;
+  numerosTires.push(nbr);
+
+  if (lot && lot !== 'perdant') {
+    message.textContent = `${nbr} : Cher client, vous êtes l'heureux gagnant !\nVous gagnez un ${lot.toUpperCase()}.\nLa BDU-CI vous remercie pour votre participation`;
+    message.style.color = '#000';
+  } else {
+    message.textContent = `${nbr} : Oups pas de chance, effectuez une nouvelle transaction, elle sera surement la bonne.\nLa BDU-CI vous remercie pour votre participation`;
+    message.style.color = '#000';
+  }
+  
+  // Afficher les statistiques
+  stats.textContent = `Agence: ${agence}`;
+  
+  // Mettre à jour l'affichage des numéros tirés
+  mettreAJourNumerosTires();
+  
+  // Réinitialiser le champ de saisie
+  input.value = '';
+  input.focus();
+}
+
+// Événements
+document.getElementById('btnTirer').addEventListener('click', tirerNumero);
+document.getElementById('numero').addEventListener('keydown', e => {
+  if (e.key === 'Enter') tirerNumero();
+});
+</script>
+
+</body>
+</html>
